@@ -156,6 +156,10 @@ impl<H: Hasher> MerkleTree<H> {
         let mut hash = H::hash(&leaf);
 
         for (left, right) in proof {
+            // the hash computed so far must be one of this pair, otherwise the proof is not about this leaf
+            if hash != left && hash != right {
+                return false;
+            }
             let (small, big) = if left < right { (left, right) } else { (right, left) };
             hash = H::hash(format!("{}{}", small, big).as_bytes());
         }
